@@ -20,9 +20,6 @@ class SCR_CampaignBuildingDisassemblyUserAction : ScriptedUserAction
 	protected WorldTimestamp m_ResetTemporaryBlockedAccessTimestamp;
 	protected RplComponent m_RplComponent;
 	SCR_CampaignBuildingBuildUserAction m_BuildAction;
-	
-	[Attribute(defvalue: "2", desc: "Value by which action progress is going to be multiplied to speed it up when character is a engineer", params: "0.1 inf 0.01")]
-	protected float m_fQualifiedPersonnelBonusUseSpeedFactor;
 
 	protected SCR_GadgetManagerComponent m_GadgetManager;
 
@@ -33,7 +30,6 @@ class SCR_CampaignBuildingDisassemblyUserAction : ScriptedUserAction
 	protected const int TEMPORARY_BLOCKED_ACCESS_RESET_TIME = 2;
 	protected const int ALLOWED_PLAYER_DISTANCE_SQ = 10000; //! 100m
 
-	protected bool m_bIsQualified;
 	protected ECharacterStance m_eSavedStance = -1;
 
 	//------------------------------------------------------------------------------------------------
@@ -80,8 +76,6 @@ class SCR_CampaignBuildingDisassemblyUserAction : ScriptedUserAction
 		ToggleCompartmentAccess(GetOwner(), m_User);
 		if (!SCR_CharacterHelper.IsPlayerOrAIOwner(character))
 			return;
-
-		m_bIsQualified = character && (character.HasRole(GetQualifiedRoles()) || character.HasLabel(GetQualifiedLabels()));
 
 		CharacterControllerComponent charController = character.GetCharacterController();
 		if (charController)
@@ -169,29 +163,6 @@ class SCR_CampaignBuildingDisassemblyUserAction : ScriptedUserAction
 		CharacterAnimationComponent pAnimationComponent = charController.GetAnimationComponent();
 		CharacterCommandHandlerComponent cmdHandler = pAnimationComponent.GetCommandHandler();
 		cmdHandler.FinishItemUse(true);
-	}
-
-	//------------------------------------------------------------------------------------------------
-	override float GetActionProgressScript(float fProgress, float timeSlice)
-	{
-		if (m_bIsQualified)
-			timeSlice *= m_fQualifiedPersonnelBonusUseSpeedFactor;
-
-		return super.GetActionProgressScript(fProgress, timeSlice);
-	}
-
-	///------------------------------------------------------------------------------------------------
-	//! Override this if you would want to change which squad roles should make a character qualified
-	protected array<SCR_EGroupRole> GetQualifiedRoles()
-	{
-		return {SCR_EGroupRole.ENGINEER};
-	}
-
-	//------------------------------------------------------------------------------------------------
-	//! Override this if you would want to change which character label should make a character qualified
-	protected array<EEditableEntityLabel> GetQualifiedLabels()
-	{
-		return {EEditableEntityLabel.ROLE_SAPPER};
 	}
 
 	//------------------------------------------------------------------------------------------------

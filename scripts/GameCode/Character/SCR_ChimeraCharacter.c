@@ -46,6 +46,9 @@ class SCR_ChimeraCharacter : ChimeraCharacter
 	
 	[NonSerialized()]
 	protected ref array<IEntity> m_aContacts;
+
+	[NonSerialized()]
+	protected ref map<RplId, IEntity> m_mReportedContacts;
 	
 	[RplProp(), NonSerialized()]
 	protected bool m_bIsRecruited = 0;
@@ -315,26 +318,27 @@ class SCR_ChimeraCharacter : ChimeraCharacter
 		RplComponent changedEntityRplComp;
 		if (m_aContacts)
 		{
-			RplId changedEntityRplId;
 			for (int i = m_aContacts.Count() - 1; i >= 0; i--)
 			{
 				if (!m_aContacts.IsIndexValid(i) || contacts.Contains(m_aContacts[i]))
 					continue;
 
-				if (!isAuthority)
-				{
-					if (m_aContacts[i])
-						changedEntityRplComp = SCR_EntityHelper.GetEntityRplComponent(m_aContacts[i]);
-
-					if (changedEntityRplComp)
-						changedEntityRplId = changedEntityRplComp.Id();
-					else
-						changedEntityRplId = RplId.Invalid();
-
-					Rpc(Rpc_ContactChanged, changedEntityRplId, false);
-				}
-
 				RemoveOldContact(m_aContacts[i]);
+			}
+		}
+
+		// Report every ended contact to the server with the RplId remembered when it was added.
+		// A contact deleted on this machine (e.g. streamed out after the server moved it away)
+		// is null here and never in contacts, but the server may still have it.
+		if (!isAuthority && m_mReportedContacts)
+		{
+			for (int reportedId = m_mReportedContacts.Count() - 1; reportedId >= 0; reportedId--)
+			{
+				if (contacts.Contains(m_mReportedContacts.GetElement(reportedId)))
+					continue;
+
+				Rpc(Rpc_ContactChanged, m_mReportedContacts.GetKey(reportedId), false);
+				m_mReportedContacts.RemoveElement(reportedId);
 			}
 		}
 
@@ -372,7 +376,13 @@ class SCR_ChimeraCharacter : ChimeraCharacter
 			{
 				changedEntityRplComp = SCR_EntityHelper.GetEntityRplComponent(newContact);
 				if (changedEntityRplComp)
+				{
 					Rpc(Rpc_ContactChanged, changedEntityRplComp.Id(), true);
+					if (!m_mReportedContacts)
+						m_mReportedContacts = new map<RplId, IEntity>();
+
+					m_mReportedContacts.Set(changedEntityRplComp.Id(), newContact);
+				}
 			}
 
 			AddNewContact(newContact);
@@ -416,7 +426,12 @@ class SCR_ChimeraCharacter : ChimeraCharacter
 
 		RplComponent rplComp = RplComponent.Cast(Replication.FindItem(changedEntityRplId));
 		if (!rplComp)
+		{//the entity was deleted on the server as well, so drop the deleted contact
+			if (!wasAdded)
+				RemoveOldContact();
+
 			return;
+		}
 
 		IEntity changedEntity = rplComp.GetEntity();
 		if (!changedEntity)

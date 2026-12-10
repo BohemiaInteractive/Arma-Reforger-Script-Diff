@@ -72,14 +72,11 @@ sealed class FileHandle: Managed
 	/*!
 	Read raw data.
 	\param[out] data supported types: int, float, string
-	\param length number of bytes to read (for int type is clamped [0,4], for float its not used (always 4), for string it's not limited)
+	\param length number of bytes to read (for int type is clamped [0,4], for float its not used (always 4), for string it's not limited, -1 reads the whole file)
 	\return the total number of bytes successfully read.
 	*/
 	proto int Read(out void data, int length);
-	/*!
-	Get line from file, every next call of this function returns next line.
-	\return Count of characters or -1 if there is nothing to read
-	*/
+	//! Read next line from file. Returns count of characters or -1 if there is nothing to read.
 	proto int ReadLine(out string data);
 	/*!
 	Read raw data.
@@ -96,38 +93,25 @@ sealed class FileHandle: Managed
 	\return the total number of bytes successfully written.
 	*/
 	proto int Write(void data, int length = -1);
-	/*!
-	Write to file and add newline (CARRIAGE RETURN + LINE FEED).
-	\param data Value to write
-	*/
+	//! Write to file and add newline (CARRIAGE RETURN + LINE FEED).
 	proto void WriteLine(string data);
 	/*!
 	Write raw data.
-	\param[out] dataArray supported types: array<int>, array<float>
+	\param dataArray supported types: array<int>, array<float>
 	\param elementLength number of bytes from each array element to write (for int type its clamped [0,4], for float its not used (always 4))
 	\param numElements number of array elements to write (if -1 value is used, all elements from array are written)
 	\return the total number of bytes successfully written.
 	*/
 	proto int WriteArray(out notnull Managed dataArray, int elementLength = 4, int numElements = -1);
-	/*!
-	Set current position in file.
-	\param pos offset from the file beginning
-	*/
+	//! Set current position in file as offset from the file beginning.
 	proto void Seek(int pos);
-	/*!
-	Get current position in file.
-	\return offset from the file beginning
-	*/
+	//! Get current position in file as offset from the file beginning.
 	proto int GetPos();
-	/*!
-	Get file size.
-	\return file size in bytes
-	*/
+	//! Get file size in bytes.
 	proto int GetLength();
-	//! Close the File.
 	proto void Close();
 	proto bool IsOpen();
-	//! Indicate that the End-of-File has been reached
+	//! Indicate that the End-of-File has been reached. Returns false if the file is not open.
 	proto bool IsEOF();
 }
 

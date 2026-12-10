@@ -65,16 +65,16 @@ class SCR_ScriptedCharacterInputContext
 		r.ReadBool(hasCustomData);
 		if (hasCustomData)
 		{
-			m_CustomAnimData = new SCR_LoiterCustomAnimData();
+			m_CustomAnimData = new SCR_LoiterCustomAnimData(); // use raw creation to not contaminate the data with defaults that shouldn’t be there
 			m_CustomAnimData.OnRplLoad(r);
 		}
 		else
 		{
-			m_CustomAnimData = SCR_LoiterCustomAnimData.Default;
+			m_CustomAnimData = SCR_LoiterCustomAnimData.CreateInstance(commandName: string.Empty, graphBindingName: string.Empty); // empty to use default animation graph
 		}
 	}
+
 	//------------------------------------------------------------------------
-	
 	void OnRplSave(ScriptBitWriter w)
 	{
 		w.WriteInt(m_iLoiteringType);

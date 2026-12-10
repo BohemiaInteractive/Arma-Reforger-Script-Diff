@@ -37,9 +37,16 @@ class SCR_ContinuousLoiterCommand : SCR_BaseRadialCommand
 			return false;
 
 		ELoiteringType currentLoiterType;
+		SCR_LoiterCustomAnimData currentCustomAnimData;
 		SCR_CharacterCommandHandlerComponent handler = SCR_CharacterCommandHandlerComponent.Cast(characterController.GetAnimationComponent().GetCommandHandler());
-		if (handler && handler.IsLoitering(currentLoiterType) && currentLoiterType == m_eLoiterType)
+		if (handler && handler.IsLoitering(currentLoiterType, currentCustomAnimData) && currentLoiterType == m_eLoiterType)
 		{
+			if (!m_CustomAnimationData && currentCustomAnimData && !currentCustomAnimData.IsDefault())
+				return false;
+
+			if (m_CustomAnimationData && (!currentCustomAnimData || !currentCustomAnimData.CompareData(m_CustomAnimationData)))
+				return false;
+
 			characterController.StopLoitering(false);
 			return true;
 		}
@@ -85,7 +92,7 @@ class SCR_ContinuousLoiterCommand : SCR_BaseRadialCommand
 			return false;
 		}
 
-		if (!characterComponent.CanPlayLoiterAnimation(m_eLoiterType))
+		if (!characterComponent.CanPlayLoiterAnimation(m_eLoiterType, m_CustomAnimationData))
 		{
 			SetCannotPerformReason(UIConstants.CANNOT_PERFORM_GENERIC);
 			return false;

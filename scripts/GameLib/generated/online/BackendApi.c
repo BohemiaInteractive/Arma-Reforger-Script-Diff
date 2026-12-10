@@ -259,6 +259,12 @@ sealed class BackendApi
 	\brief Get target backend environment
 	*/
 	proto external owned string GetBackendEnv();
+	/*!
+	\brief Fill config with the configuration of the running dedicated server.
+	Sensitive data such as passwords are cleared from this instance of the config.
+	\param config Config to fill
+	\return True if the running config is available
+	*/
 	proto external bool GetRunningDSConfig(DSConfig config);
 	proto external bool LoadDSConfig(DSConfig config, string fileName);
 	proto external bool SaveDSConfig(DSConfig config, string fileName);

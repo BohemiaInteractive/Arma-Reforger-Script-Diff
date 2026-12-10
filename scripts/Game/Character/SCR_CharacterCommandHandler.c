@@ -144,8 +144,9 @@ class SCR_CharacterCommandHandlerComponent : CharacterCommandHandlerComponent
 	
 	//------------------------------------------------------------------------------------------------
 	//! \param[out] currentLoiterType
-	//! \return
-	bool IsLoitering(out ELoiteringType currentLoiterType)
+	//! \param[out] customAnimData used by currently played loitering animation
+	//! \return true if character is playing loitering animation, otherwise false
+	bool IsLoitering(out ELoiteringType currentLoiterType, out SCR_LoiterCustomAnimData customAnimData = null)
 	{
 		SCR_CharacterCommandLoiter currentLoiterCommand = GetLoiterCommand();
 		if (!currentLoiterCommand)
@@ -156,6 +157,7 @@ class SCR_CharacterCommandHandlerComponent : CharacterCommandHandlerComponent
 			return false;
 
 		currentLoiterType = input.m_iLoiteringType;
+		customAnimData = input.m_CustomAnimData;
 		return true;
 	}
 

@@ -1423,7 +1423,7 @@ class SCR_VehicleDamageManagerComponent : SCR_DamageManagerComponent
 		float dotMultiplier = vector.Dot(contact.VelocityAfter1.Normalized(), contact.VelocityBefore1.Normalized());
 		float momentumB = contact.VelocityBefore1.Length() * mass;
 		float momentumA = contact.VelocityAfter1.Length() * mass * dotMultiplier;
-		float totalMomentumOwner = Math.AbsFloat(momentumB - momentumA * dotMultiplier);
+		float totalMomentumOwner = Math.AbsFloat(momentumB - momentumA);
 
 #ifdef ENABLE_DIAG
 		if (DiagMenu.GetValue(SCR_DebugMenuID.DEBUGUI_VEHICLES_COLLISIONS) != 0)

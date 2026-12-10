@@ -21,6 +21,9 @@ class SCR_ResourceComponentClass : ScriptComponentClass
 	[Attribute(uiwidget: UIWidgets.Object, category: "Containers")]
 	protected ref array<ref SCR_ResourceContainer> m_aContainers;
 
+	[Attribute(defvalue: "1", desc: "Determines if players who dont belong to the owner faction can transfer supplies from this container")]
+	protected bool m_bIsTransferFactionLocked;
+
 	//------------------------------------------------------------------------------------------------
 	//! Warning: Only to be used for initialising the container in SCR_ResourceComponent.
 	//! \return The prefab base container configuration, or null if none.
@@ -28,7 +31,13 @@ class SCR_ResourceComponentClass : ScriptComponentClass
 	{
 		return m_aContainers;
 	}
-	
+
+	//------------------------------------------------------------------------------------------------
+	bool IsTransferFactionLocked()
+	{
+		return m_bIsTransferFactionLocked;
+	}
+
 	//------------------------------------------------------------------------------------------------
 	override static array<typename> Requires(IEntityComponentSource src)
 	{
@@ -167,6 +176,10 @@ class SCR_ResourceComponent : ScriptComponent
 	//! \return true if provided character should be able to use this resource component, otherwise false
 	bool CanBeUsedByCharacter(notnull SCR_ChimeraCharacter character)
 	{
+		SCR_ResourceComponentClass data = SCR_ResourceComponentClass.Cast(GetComponentData(GetOwner()));
+		if (!data.IsTransferFactionLocked())
+			return true;
+
 		FactionAffiliationComponent factionAffiliation = GetFactionAffiliationComponent();
 		if (!factionAffiliation)
 			return true; // supplies in item form, or some caches dont have faction affiliation

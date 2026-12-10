@@ -21,6 +21,8 @@ class SCR_CustomAnimData_Properties
 {
 	const static string BINDING_NAME_NPC = "NPC";
 	const static string BINDING_COMMAND_NAME = "CMD_Gestures";
+	const static int DEFAULT_COMMAND_VALUE = -1;
+	const static int DEFAULT_CONTROL_VARIABLE_VALUE = -1;
 	
 	[Attribute("", desc: "Animation graph name, *.agr file")]
 	ResourceName m_sGraphName;
@@ -34,13 +36,13 @@ class SCR_CustomAnimData_Properties
 	[Attribute(BINDING_COMMAND_NAME, desc: "Animation type command name")]
 	string m_sCommandName; 
 	
-	[Attribute("-1", desc: "Animation custom command value")]
+	[Attribute(DEFAULT_COMMAND_VALUE.ToString(), desc: "Animation custom command value")]
 	int m_iCommandValue; 
 	
 	[Attribute("", desc: "Animation control variable name")]
 	string m_sControlVariableName;
 	
-	[Attribute("-1", desc: "Animation control variable value")]
+	[Attribute(DEFAULT_CONTROL_VARIABLE_VALUE.ToString(), desc: "Animation control variable value")]
 	int m_iControlVariableValue;
 	
 	[Attribute("0", desc: "Use root motion")]
@@ -59,9 +61,9 @@ class SCR_CustomAnimData_Properties
 	bool IsDefault()
 	{
 		bool stringsEmpty =  m_sGraphName.IsEmpty() && m_sGraphInstanceName.IsEmpty() && m_sControlVariableName.IsEmpty();
-		bool stringsDefault = m_sGraphBindingName == BINDING_NAME_NPC && m_sCommandName == BINDING_COMMAND_NAME;
-		bool intsDefault = m_iCommandValue == -1 && m_iControlVariableValue == -1 && m_iCommandBindID == -1 && m_iControlVariableID == -1 && m_eItemPresetID == SCR_EAnimationItemID.NONE; 
-		
-		return stringsEmpty && stringsDefault && intsDefault && !m_bAllowRootMotion;
+		stringsEmpty = stringsEmpty && m_sGraphBindingName.IsEmpty() && m_sCommandName.IsEmpty();
+		bool intsDefault = m_iCommandValue == DEFAULT_COMMAND_VALUE && m_iControlVariableValue == DEFAULT_CONTROL_VARIABLE_VALUE && m_iCommandBindID == -1 && m_iControlVariableID == -1 && m_eItemPresetID == SCR_EAnimationItemID.NONE; 
+
+		return stringsEmpty && intsDefault && !m_bAllowRootMotion;
 	}
 }

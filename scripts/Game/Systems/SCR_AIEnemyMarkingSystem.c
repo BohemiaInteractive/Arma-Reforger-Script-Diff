@@ -113,6 +113,9 @@ class SCR_AIEnemyMarkingSystem : GameSystem
 		SCR_MapMarkerManagerComponent m_MarkerMgr = SCR_MapMarkerManagerComponent.GetInstance();
 
 		SCR_MapMarkerBase marker = m_MarkerMgr.PrepareMilitaryMarker(identity, EMilitarySymbolDimension.LAND, Icon);
+		
+		if (!marker)
+			return;
 
 		float distance = vector.Distance(targetInfo.m_vWorldPos, spottingGroup.GetLeaderEntity().GetOrigin());
 		vector randomness = SCR_Math.GetMathRandomGenerator().GenerateRandomPointInRadius(0, m_fBaseInaccuracy + distance * m_fInaccuracyByDistance, vector.Zero, false);

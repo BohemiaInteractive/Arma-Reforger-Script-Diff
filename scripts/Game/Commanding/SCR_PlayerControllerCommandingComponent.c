@@ -469,6 +469,16 @@ class SCR_PlayerControllerCommandingComponent : ScriptComponent
 		}
 
 		ShowCommandPreview(entryId);
+
+		SCR_SelectionMenuEntryCommand command = SCR_SelectionMenuEntryCommand.Cast(entry);
+		if (!command)
+			return;
+
+		// redo the check to be sure that the command didnt become impossible, or it actually became possible to use
+		LocalizedString cannotPerformReason;
+		bool isUseable = CanEntryBeUsed(command, cannotPerformReason);
+		entry.Enable(isUseable);
+		entry.SetDescription(cannotPerformReason); // always set the reason to ensure that it is cleared, in case when command wasnt previously usable and had something set
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -912,8 +922,42 @@ class SCR_PlayerControllerCommandingComponent : ScriptComponent
 		string displayName = command.GetCommandCustomName();
 		if (displayName.IsEmpty())
 			displayName = commandingManager.GetCommandDisplayTextByName(command.GetCommandName());
-	
-		//entry.SetName(displayName);
+
+		entry.SetId(command.GetCommandName());
+		entry.SetIcon(groupCommand.GetIconImageset(), groupCommand.GetIconName());
+		entry.SetCommandText(displayName);
+
+		LocalizedString cannotPerformReason;
+		bool isUseable = CanEntryBeUsed(entry, cannotPerformReason);
+		entry.Enable(isUseable);
+		if (!isUseable)
+			entry.SetDescription(cannotPerformReason);
+		
+		if (parentCategory)
+			parentCategory.AddEntry(entry);
+		else
+			m_RadialMenu.AddEntry(entry);
+
+		return entry;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Checks if provided radial menu entry can actually be used
+	//! \param[in] entry of the radial menu which is going ot be validated
+	//! \param[in] cannotPerformReason localized string which contains the reason why action cannot be performed, and if action can be performed then it is empty
+	//! \return true when entry can be used, otherwise false
+	protected bool CanEntryBeUsed(notnull SCR_SelectionMenuEntryCommand entry, out LocalizedString cannotPerformReason)
+	{
+		cannotPerformReason = string.Empty;
+		SCR_CommandingManagerComponent commandingManager = SCR_CommandingManagerComponent.GetInstance();
+		if (!commandingManager)
+			return false;
+
+		SCR_ChimeraCharacter user = SCR_ChimeraCharacter.Cast(SCR_PlayerController.GetLocalControlledEntity());
+		if (!user)
+			return false;
+
+		SCR_BaseRadialCommand groupCommand = commandingManager.FindCommand(entry.GetId());
 		bool canExecute;
 		bool canPerform = groupCommand.CanBePerformed(user);
 		
@@ -922,21 +966,12 @@ class SCR_PlayerControllerCommandingComponent : ScriptComponent
 			canExecute = groupCommand.CanBeExecuted(m_SelectedEntity);
 		}
 		
-		entry.SetId(command.GetCommandName());
-		entry.SetIcon(groupCommand.GetIconImageset(), groupCommand.GetIconName());
-		entry.Enable(canPerform && canExecute);
-		entry.SetCommandText(displayName);
 		if (!canPerform)
-			entry.SetDescription(groupCommand.GetCannotPerformReason());
+			cannotPerformReason = groupCommand.GetCannotPerformReason();
 		else if (!canExecute)
-			entry.SetDescription(groupCommand.GetCannotExecuteReason());
-		
-		if (parentCategory)
-			parentCategory.AddEntry(entry);
-		else
-			m_RadialMenu.AddEntry(entry);
+			cannotPerformReason = groupCommand.GetCannotExecuteReason();
 
-		return entry;
+		return canPerform && canExecute;
 	}
 
 	//------------------------------------------------------------------------------------------------

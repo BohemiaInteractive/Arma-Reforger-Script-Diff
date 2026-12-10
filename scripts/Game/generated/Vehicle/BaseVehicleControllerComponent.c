@@ -75,6 +75,8 @@ class BaseVehicleControllerComponent: CompartmentControllerComponent
 	\param drowned True to set the engine drowned, false otherwise.
 	*/
 	proto external void SetEngineDrowned(bool drowned);
+	static proto bool GetSteeringFFBSmoothingFactor();
+	static proto void SetSteeringFFBSmoothingFactor(float value);
 
 	// callbacks
 

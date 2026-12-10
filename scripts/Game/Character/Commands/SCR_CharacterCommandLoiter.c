@@ -263,25 +263,45 @@ class SCR_CharacterCommandLoiter : CharacterCommandScripted
 					InputManager iManager = GetGame().GetInputManager();
 					cancelLoiterInputs = iManager.GetActionValue("CharacterFire") || iManager.GetActionValue("CharacterSprint") || iManager.GetActionValue("CharacterRaiseWeapon") || iManager.GetActionValue("CharacterWeaponADS") || iManager.GetActionValue("CharacterReload");
 				}
-							
+				
 				bool shouldStopLoitering;
 				if (m_pCharacter)
- 				{
+				{
 					CharacterControllerComponent characterControllerComponent = m_pCharacter.GetCharacterController();
 					if (characterControllerComponent && m_rplComponent && m_rplComponent.IsOwner())
 					{
 						float fallSpeed = characterControllerComponent.GetVelocity().Length();
 						bool isEntityLinked = m_pCharAnimComponent.PhysicsIsLinked();
 						if (isEntityLinked)
-							fallSpeed = m_pCharAnimComponent.GetLinkedEntity().GetPhysics().GetVelocity().Length();
-																	
+						{
+							IEntity linkedEntity = m_pCharAnimComponent.GetLinkedEntity();
+							if (!linkedEntity || linkedEntity.IsDeleted())
+							{
+								isEntityLinked = false;
+								shouldStopLoitering = true;
+							}
+							else
+							{
+								Physics linkedPhysics = linkedEntity.GetPhysics();
+								if (!linkedPhysics)
+								{
+									isEntityLinked = false;
+									shouldStopLoitering = true;
+								}
+								else
+								{
+									fallSpeed = linkedPhysics.GetVelocity().Length();
+								}
+							}
+						}
+						
 						if (characterControllerComponent.IsFalling() || characterControllerComponent.IsSwimming() || (isEntityLinked && fallSpeed > m_fVelocityThreshold))
 						{
 							if (!m_customAnimData || m_customAnimData.m_bAllowEnvironmentExit)
 								shouldStopLoitering = true;
 							// Stop animation immediately
 						}
-					}			
+					}
 				}
 
 				if (shouldStopLoitering || (m_bWasTag && !isTag) || (cancelLoiterInputs && !m_pScrInputCtx.m_bLoiteringDisablePlayerInput))

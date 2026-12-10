@@ -385,7 +385,11 @@ class SCR_VonDisplay : SCR_InfoDisplayExtended
 			SCR_AIGroup playerGroup = groupsManager.GetPlayerGroup(data.m_iPlayerID);
 			if (playerGroup)
 			{
-				data.m_Widgets.m_wRole.SetTextFormat(LABEL_ROLE_FORMAT, playerGroup.GetGroupRoleName());
+				string groupRoleName = playerGroup.GetGroupRoleName();
+				if (groupRoleName.IsEmpty())
+					data.m_Widgets.m_wRole.SetText("");
+				else
+					data.m_Widgets.m_wRole.SetTextFormat(LABEL_ROLE_FORMAT, groupRoleName);
 
 				SCR_Faction faction = SCR_Faction.Cast(data.m_Faction);
 				isSquadLeader = data.m_iPlayerID == playerGroup.GetLeaderID();

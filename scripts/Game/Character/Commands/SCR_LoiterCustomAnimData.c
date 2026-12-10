@@ -1,7 +1,6 @@
 [BaseContainerProps()]
 class SCR_LoiterCustomAnimData : SCR_CustomAnimData_Properties
 {
-	const static ref SCR_LoiterCustomAnimData Default = new SCR_LoiterCustomAnimData();
 	//! 0x7fff is ENF_MAX_INT_RAND value and this is half of it - 1, so it is below max enfusion random range
 	protected const int SEED_RANGE = 16382;
 	static ref SCR_LoiterItemPresets s_LoiterItemPresetContainer;
@@ -46,12 +45,6 @@ class SCR_LoiterCustomAnimData : SCR_CustomAnimData_Properties
 		s_LoiterItemPresetContainer = null;
 		SCR_BaseGameMode gameMode = SCR_BaseGameMode.Cast(GetGame().GetGameMode());
 		gameMode.GetOnGameEnd().Remove(ReleaseData);
-	}
-
-	//------------------------------------------------------------------------------------------------
-	override bool IsDefault()
-	{
-		return super.IsDefault() && m_eItemPresetID == SCR_EAnimationItemID.NONE;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -102,10 +95,10 @@ class SCR_LoiterCustomAnimData : SCR_CustomAnimData_Properties
 	}
 	
 	//------------------------------------------------------------------------------------------------
-	static SCR_LoiterCustomAnimData CreateInstance(TAnimGraphCommand commandID = -1, int commandValue = -1, 
+	static SCR_LoiterCustomAnimData CreateInstance(TAnimGraphCommand commandID = -1, int commandValue = SCR_CustomAnimData_Properties.DEFAULT_COMMAND_VALUE, 
 		string commandName = SCR_CustomAnimData_Properties.BINDING_COMMAND_NAME, string graphBindingName = SCR_CustomAnimData_Properties.BINDING_NAME_NPC,
 		ResourceName graphName = ResourceName.Empty, ResourceName graphInstanceName = ResourceName.Empty, 
-		TAnimGraphCommand controlVariableID = -1, int controlVariableValue = -1, string controlVariableName = string.Empty,
+		TAnimGraphCommand controlVariableID = -1, int controlVariableValue = SCR_CustomAnimData_Properties.DEFAULT_CONTROL_VARIABLE_VALUE, string controlVariableName = string.Empty,
 		SCR_EAnimationItemID itemPreset = SCR_EAnimationItemID.NONE, bool allowRootMotion = false, bool allowEnvironmentalExit = true)
 	{
 		SCR_LoiterCustomAnimData inst = new SCR_LoiterCustomAnimData();
@@ -143,6 +136,24 @@ class SCR_LoiterCustomAnimData : SCR_CustomAnimData_Properties
 		inst.m_bAllowEnvironmentExit = parentInstance.m_bAllowEnvironmentExit;
 		inst.RandomizeSeed();
 		return inst;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Checks if provided data is the same has same values as this instance
+	//! \param[out] comparedData which values will be used for comparing
+	//! \return true if both instances have matching values, otherwise false
+	bool CompareData(notnull SCR_LoiterCustomAnimData comparedData)
+	{
+		return m_iCommandValue == comparedData.m_iCommandValue &&
+				m_iControlVariableValue == comparedData.m_iControlVariableValue &&
+				m_eItemPresetID == comparedData.m_eItemPresetID &&
+				m_bAllowRootMotion == comparedData.m_bAllowRootMotion &&
+				m_bAllowEnvironmentExit == comparedData.m_bAllowEnvironmentExit &&
+				m_sCommandName == comparedData.m_sCommandName &&
+				m_sGraphBindingName == comparedData.m_sGraphBindingName &&
+				m_sGraphName == comparedData.m_sGraphName &&
+				m_sGraphInstanceName == comparedData.m_sGraphInstanceName &&
+				m_sControlVariableName == comparedData.m_sControlVariableName;
 	}
 
 	//------------------------------------------------------------------------------------------------

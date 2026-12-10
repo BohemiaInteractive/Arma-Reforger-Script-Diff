@@ -148,10 +148,10 @@ sealed class System
 	Takes screenshot and stores it in a BMP format at specified path.
 	\param path Path where screenshot should be written. If you use absolute path or $NamedFileSystem:
 							path, it will be used directly without any changes. If you use relative path, it will be
-							relative to $profile: file system. Finally, if path is empty string, screenshot will be
-							saved to "$profile:ScreenShots/DATETIME.bmp" where DATETIME will be replaced by current
-							date and time.
-	\return			true if file can be written
+							relative to $profile: file system. An empty path does not generate a file name.
+	\return			true if the screenshot was requested. Paths outside $profile: (except $profile:.save/) and $logs: require user
+							authorization, false is returned if it is not granted. A true result does not guarantee that
+							the file was written.
 	*/
 	static proto bool MakeScreenshot(string path);
 	/*!

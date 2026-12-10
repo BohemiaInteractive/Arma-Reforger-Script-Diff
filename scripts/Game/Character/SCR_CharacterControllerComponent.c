@@ -1570,7 +1570,7 @@ class SCR_CharacterControllerComponent : CharacterControllerComponent
 	//! \param[in] disableInput - If true, player cannot interrupt the loiter by pressing space. It is the responsibility of the caller to ensure that the action will be finished. If false, action can be cancelled by player input.
 	//! \param[in] customAnimData - data for playing custom animation in graph attachment
 	void StartLoitering(IEntity loiterEntity, int loiteringType, bool holsterWeapon, bool allowRootMotion, bool alignToPosition, vector targetPosition[4] = { "1 0 0", "0 1 0", "0 0 1", "0 0 0" }, bool disableInput = false,
-		SCR_LoiterCustomAnimData customAnimData = SCR_LoiterCustomAnimData.Default)
+		SCR_LoiterCustomAnimData customAnimData = null)
 	{
 		if (loiteringType == ELoiteringType.NONE)
 		{
@@ -1594,10 +1594,16 @@ class SCR_CharacterControllerComponent : CharacterControllerComponent
 		if (m_bLoiteringStartRequested)
 			return;
 
+		SCR_LoiterCustomAnimData defaultInstance;
 		if (!customAnimData)
-			customAnimData = SCR_LoiterCustomAnimData.Default;
+		{
+			defaultInstance = SCR_LoiterCustomAnimData.CreateInstance(commandName: string.Empty, graphBindingName: string.Empty);
+			customAnimData = defaultInstance;
+		}
 		else
+		{
 			customAnimData.RandomizeSeed();
+		}
 
 		m_pScrInputContext.SetLoiteringEntity(loiterEntity);
 		m_pScrInputContext.m_iLoiteringType = loiteringType;
@@ -1792,7 +1798,7 @@ class SCR_CharacterControllerComponent : CharacterControllerComponent
 				SCR_LoiterCustomAnimData customAnimData;
 				if (hasAnimData)
 				{
-					customAnimData = new SCR_LoiterCustomAnimData();
+					customAnimData = new SCR_LoiterCustomAnimData(); // use raw creation to not contaminate the data with defaults that shouldn’t be there
 					customAnimData.OnRplLoad(reader);
 				}
 				
@@ -1818,7 +1824,7 @@ class SCR_CharacterControllerComponent : CharacterControllerComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	bool CanPlayLoiterAnimation(ELoiteringType loiterType)
+	bool CanPlayLoiterAnimation(ELoiteringType loiterType, SCR_LoiterCustomAnimData comparedCustomAnimData = null)
 	{
 		if (GetLifeState() != ECharacterLifeState.ALIVE)
 			return false;
@@ -1854,8 +1860,18 @@ class SCR_CharacterControllerComponent : CharacterControllerComponent
 			return false;
 
 		ELoiteringType currentLoiterType;
+		SCR_LoiterCustomAnimData currentCustomAnimData;
 		SCR_CharacterCommandHandlerComponent handler = SCR_CharacterCommandHandlerComponent.Cast(GetAnimationComponent().GetCommandHandler());
-		return !handler || !handler.IsLoitering(currentLoiterType) || currentLoiterType == loiterType;
+		if (!handler || !handler.IsLoitering(currentLoiterType, currentCustomAnimData))
+			return true;
+
+		if (currentLoiterType != loiterType)
+			return false;
+
+		if (!comparedCustomAnimData && (!currentCustomAnimData || currentCustomAnimData.IsDefault()))
+			return true;
+
+		return comparedCustomAnimData && currentCustomAnimData && currentCustomAnimData.CompareData(comparedCustomAnimData);
 	}
 	
 	//------------------------------------------------------------------------------------------------

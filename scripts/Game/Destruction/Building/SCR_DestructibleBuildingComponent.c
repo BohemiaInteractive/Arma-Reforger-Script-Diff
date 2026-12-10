@@ -1256,6 +1256,9 @@ class SCR_DestructibleBuildingComponent : SCR_DamageManagerComponent
 	//------------------------------------------------------------------------------------------------
 	protected void HandleVehicle(IEntity targetEntity)
 	{
+		if(!targetEntity)
+			return;
+		
 		if (!IsInside(targetEntity))
 			return;
 

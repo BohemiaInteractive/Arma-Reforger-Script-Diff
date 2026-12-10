@@ -144,6 +144,9 @@ class SCR_ControllerSettings : ModuleGameSettings
 	[Attribute(defvalue: "1", uiwidget: UIWidgets.Slider, params: "0 2 0.01", desc: "Rumble multiplier")]
 	float m_fRumbleIntensity;
 
+	[Attribute(defvalue: "0.5", uiwidget: UIWidgets.Slider, params: "0 1 0.01", desc: "Gamepad effect smoothing factor.")]
+	float m_fGamepadEffectSmoothing;
+	
 	[Attribute(defvalue: "1", uiwidget: UIWidgets.Slider, params: "-3 3 0.01", desc: "Force feedback intensity multiplier")]
 	float m_fForceFeedbackIntensity;
 
@@ -234,11 +237,15 @@ class SCR_ControllerSettings : ModuleGameSettings
 			{
 				GamepadRumbleEffect.SetRumbleIntensity(rumbleIntensity);
 			}
+			
+			float gamepadSmoothing;
+			if (controllerSettings.Get("m_fGamepadEffectSmoothing", gamepadSmoothing))
+				VehicleControllerComponent.SetSteeringFFBSmoothingFactor(gamepadSmoothing);
 
 			float forceFeedbackIntensity;
 			if (controllerSettings.Get("m_fForceFeedbackIntensity", forceFeedbackIntensity))
 			{
-				JoystickForceEffect.SetForceIntensity(forceFeedbackIntensity);
+				JoystickCommonEffect.SetForceIntensity(forceFeedbackIntensity);
 			}
 
 			int savedForceFeedbackDeviceId;

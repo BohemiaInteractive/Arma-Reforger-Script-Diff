@@ -28,9 +28,9 @@ class ChimeraAIWorld: AIWorld
 	// World dormancy switch (AIWorld prefab or -disableAIDormancy). False = no distance despawn.
 	proto external bool IsGroupDormancyEnabled();
 	proto external int GetCurrentAmountOfLimitedAIsForFaction(FactionKey factionKey);
-	// Returns the Limit for the specified faction. Returns -1 if such limit is not defined
+	// Obsolete: per-faction AI limits were removed. Always returns -1 (no limit defined). Kept for script compatibility.
 	proto external int GetAILimitForFaction(FactionKey factionKey);
-	// Checks if the AI can be added for Faction. Returns always true if such limit is not defined
+	// Obsolete: per-faction AI limits were removed. Always returns true. Kept for script compatibility.
 	proto external bool CanLimitedAIBeAddedForFaction(FactionKey factionKey);
 	proto external void RequestRoadNetworkRebuild(vector min, vector max);
 	// get road network
